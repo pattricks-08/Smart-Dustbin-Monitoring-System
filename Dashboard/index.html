@@ -1,0 +1,172 @@
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+    <meta charset="UTF-8">
+    <title>Dustbin Dashboard - KOGBZ01</title>
+    <style>
+    body {
+        font-family: Arial, sans-serif;
+        background-color: #f0f0f0;
+        margin: 20px;
+    }
+
+    h1 {
+        text-align: center;
+    }
+
+
+    .outer-container {
+        display: flex;
+        justify-content: flex-start;
+        align-items: center;
+        gap: 20px;
+        flex-wrap: wrap;
+        padding: 10px;
+    }
+
+
+    .dustbin-wrapper {
+        border: 2px solid #333;
+        border-radius: 10px;
+        padding: 10px;
+        background-color: #fff;
+        width: 200px; 
+        height: 360px;
+        box-sizing: border-box;
+    }
+
+    .dustbin-container {
+        position: relative;
+        width: 150px;
+        height: 250px;
+        margin: 0 auto;
+        border: 3px solid #333;
+        border-radius: 10px;
+        background-color: #fff;
+        overflow: hidden;
+        
+    }
+
+    .dustbin-img {
+        width: 60px;
+        position: absolute;
+        top: 80px;
+        left: 50%;
+        transform: translateX(-50%);
+        opacity: 0.8;
+    }
+
+    .dustbin-name {
+        position: absolute;
+        top: 150px;
+        width: 100%;
+        text-align: center;
+        font-weight: bold;
+        font-size: 1.1em;
+    }
+
+    .fill-level {
+        position: absolute;
+        bottom: 0;
+        width: 100%;
+        height: 0;
+        background-color: green;
+        opacity: 0.6;
+        transition: height 0.5s ease;
+        text-align: center;
+    }
+
+    .status {
+        margin-top: 10px;
+        font-size: 1em;
+        font-weight: bold;
+        text-align: center;
+    }
+
+    .percentage {
+        font-size: 1em;
+        margin-top: 5px;
+        font-weight: normal;
+        text-align: center;
+    }
+    </style>
+    </head>
+    <body>
+    <h1 style="font-size: 30px; font-weight: bold; color: #533ea7; text-align: center; text-shadow: 2px 2px 5px rgba(0,0,0,0.3); font-family: 'Arial Black', Gadget, sans-serif;">
+        RV College of Engineering
+    </h1>
+    <h1 style="font-size: 30px; font-weight: bold;font-family: 'Arial Black', Gadget, sans-serif;">
+        SMART DUSTBIN MONITORING
+    </h1>
+
+
+    <div class="outer-container">
+    <div class="dustbin-wrapper">
+        <div class="dustbin-name-above" style="text-align:center; font-weight:bold; margin-bottom:5px;">
+        KOGBZ01
+        </div>
+        <div class="dustbin-container">
+        <img src="src/delete.png" alt="Dustbin" class="dustbin-img">
+        <div class="dustbin-name">KOGBZ01</div>
+        <div class="fill-level" id="fillLevel-KOGBZ01"></div>
+        </div>
+        <div class="status" id="statusText-KOGBZ01">Loading...</div>
+        <div class="percentage" id="percentageText-KOGBZ01">0%</div>
+    </div>
+
+    <!-- You can copy this wrapper to add more dustbins -->
+    </div>
+
+
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+    <script>
+    const firebaseConfig = {
+        apiKey: "AIzaSyD2a6K-WS84nedXyoNEdeBsie5Qg01bEms",
+        authDomain: "west-1f3c4.firebaseapp.com",
+        databaseURL: "https://west-1f3c4-default-rtdb.firebaseio.com",
+        projectId: "west-1f3c4",
+        storageBucket: "west-1f3c4.firebasestorage.app",
+        messagingSenderId: "58071500715",
+        appId: "1:58071500715:web:a5a740544cdac6b148f4ee"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const database = firebase.database();
+
+    const dustbinRef = database.ref('KOGBZ01');
+
+    
+    const alertSound = new Audio('https://www.soundjay.com/buttons/sounds/beep-07.mp3'); 
+    let lastStatus = null; 
+
+    dustbinRef.on('value', (snapshot) => {
+    const data = snapshot.val();
+    if (data) {
+        const percentage = data.Percentage || 0;
+        const status = data.Status;
+
+        const fillLevel = document.getElementById('fillLevel-KOGBZ01');
+        fillLevel.style.height = percentage + '%';
+        fillLevel.style.backgroundColor = status ? 'red' : 'green'; 
+
+        const statusDiv = document.getElementById('statusText-KOGBZ01');
+        statusDiv.textContent = status ? 'Full' : 'Not Full';
+        statusDiv.style.color = status ? 'red' : 'green';
+
+        const percentageDiv = document.getElementById('percentageText-KOGBZ01');
+        percentageDiv.textContent = percentage.toFixed(1) + '%';
+
+        
+        if (status && lastStatus !== true) {
+            alertSound.play();
+            alert(`Dustbin KOGBZ01 is full!`);
+        }
+
+        lastStatus = status;
+    }
+    });
+
+    </script>
+    </body>
+    </html>
